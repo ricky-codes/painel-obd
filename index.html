@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Painel OBD</title>
+<style>
+:root{--bg:#0e1416;--card:#172023;--line:#273337;--ink:#eef4f3;--dim:#93a5a6;--acc:#5cc8ff;--ok:#7ddc8b;--bad:#ff8a75}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif;
+padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
+main{max-width:560px;margin:auto}
+#estado{margin:0 0 12px;color:var(--dim);min-height:1.4em}
+#estado.ok{color:var(--ok)}#estado.erro{color:var(--bad)}
+.botoes{display:flex;gap:8px;margin-bottom:16px}
+button{font:inherit;font-weight:600;min-height:48px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+#ligar{flex:1;background:var(--acc);border-color:var(--acc);color:#06212e}
+button:disabled{opacity:.5}
+.num{font-variant-numeric:tabular-nums;font-weight:650;letter-spacing:-.02em}
+.vel{text-align:center;padding:12px 0 20px}
+.vel .num{font-size:112px;line-height:1}
+.un{color:var(--dim);font-size:15px;font-weight:400;letter-spacing:0}
+.grelha{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.grelha>div{background:var(--card);padding:12px 14px}
+.grelha .num{font-size:28px}
+.nome{color:var(--dim);font-size:14px}
+.nota{color:var(--dim);font-size:14px;margin:12px 0}
+details{border-top:1px solid var(--line);margin-top:20px;padding-top:12px}
+summary{min-height:32px;cursor:pointer}
+pre{font-size:12px;white-space:pre-wrap;word-break:break-all;max-height:260px;overflow:auto;background:var(--card);padding:10px;border-radius:8px}
+</style>
+</head>
+<body>
+<main>
+<p id="estado" role="status">Liga a ignição e toca em Ligar.</p>
+<div class="botoes">
+<button id="ligar">Ligar</button>
+<button id="demo">Demonstração</button>
+</div>
+<div class="vel"><div class="num" id="v-vel">--</div><div class="un">km/h</div></div>
+<div class="grelha" id="grelha"></div>
+<p class="nota" id="nota"></p>
+<button id="zerar">Repor viagem</button>
+<details>
+<summary>Registo técnico</summary>
+<pre id="log"></pre>
+<button id="copiar">Copiar registo</button>
+</details>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const espera = ms => new Promise(r => setTimeout(r, ms));
+
+/* ---------- Dados OBD-II (modo 01) ---------- */
+const PIDS = {
+  "0C": {k:"rpm",   n:2, f:(a,b)=>(a*256+b)/4},
+  "0D": {k:"vel",   n:1, f:a=>a},
+  "04": {k:"carga", n:1, f:a=>a*100/255},
+  "05": {k:"agua",  n:1, f:a=>a-40},
+  "0B": {k:"map",   n:1, f:a=>a},
+  "0F": {k:"ar",    n:1, f:a=>a-40},
+  "10": {k:"maf",   n:2, f:(a,b)=>(a*256+b)/100},
+  "2F": {k:"dep",   n:1, f:a=>a*100/255},
+  "5B": {k:"hv",    n:1, f:a=>a*100/255},
+  "5C": {k:"oleo",  n:1, f:a=>a-40},
+  "5E": {k:"lph",   n:2, f:(a,b)=>(a*256+b)/20}
+};
+const CARTOES = [
+  ["rpm","Rotações","rpm",0],["inst","Consumo agora","",1],
+  ["media","Média da viagem","L/100",1],["km","Distância","km",1],
+  ["volt","Bateria 12 V","V",1],["voltmin","Mínimo 12 V","V",1],
+  ["agua","Água","°C",0],["oleo","Óleo","°C",0],
+  ["carga","Carga do motor","%",0],["dep","Depósito","%",0],
+  ["hv","Bateria híbrida","%",0],["ar","Ar de admissão","°C",0]
+];
+$("grelha").innerHTML = CARTOES.map(([k,n,u]) =>
+  `<div><div class="nome">${n}</div><span class="num" id="v-${k}">--</span> <span class="un" id="u-${k}">${u}</span></div>`).join("");
+
+let d = {}, viagem, ultimo = 0, modo = "parado", suportados = new Set();
+function zerar(){ viagem = {km:0, litros:0}; ultimo = 0; delete d.voltmin; mostrar(); }
+
+/* L/h: valor direto da centralina, ou estimado pelo ar que entra no motor (1.4 TSI) */
+function litrosHora(){
+  if (d.rpm === 0) return 0;
+  if (d.lph != null) return d.lph;
+  let ar = d.maf;
+  if (ar == null && d.map != null && d.ar != null && d.rpm != null)
+    ar = d.rpm*d.map/(120*(d.ar+273.15))*1.395*0.85*28.97/8.314;
+  return ar == null ? null : ar*3600/(14.7*745);
+}
+function calcular(){
+  const agora = performance.now(), lh = litrosHora();
+  if (ultimo && d.vel != null){
+    const h = Math.min(agora-ultimo, 5000)/3600000;
+    viagem.km += d.vel*h;
+    if (lh != null) viagem.litros += lh*h;
+  }
+  ultimo = agora;
+  if (lh == null) d.inst = null;
+  else if (d.vel > 5){ d.inst = lh/d.vel*100; $("u-inst").textContent = "L/100"; }
+  else { d.inst = lh; $("u-inst").textContent = "L/h"; }
+  d.km = viagem.km;
+  d.media = viagem.km > 0.1 && lh != null ? viagem.litros/viagem.km*100 : null;
+}
+function mostrar(){
+  $("v-vel").textContent = d.vel == null ? "--" : Math.round(d.vel);
+  for (const [k,,,c] of CARTOES)
+    $("v-"+k).textContent = d[k] == null ? "--" : d[k].toFixed(c).replace(".",",");
+}
+function estado(t, c=""){ $("estado").textContent = t; $("estado").className = c; }
+const linhas = [];
+function log(t){
+  linhas.push(t); if (linhas.length > 300) linhas.shift();
+  if (document.querySelector("details").open) $("log").textContent = linhas.join("\n");
+}
+
+/* ---------- Bluetooth ---------- */
+const SERVICOS = [0xfff0, 0xffe0, 0x18f0,
+  "e7810a71-73ae-499d-8c15-faa9aef0c3f2", "49535343-fe7d-4ae5-8fa9-9fafd205e455"];
+let aparelho, escrita, buffer = "", resolver = null;
+
+function recebido(e){
+  buffer += new TextDecoder().decode(e.target.value);
+  if (buffer.includes(">") && resolver){
+    const r = resolver, t = buffer.split(">")[0];
+    resolver = null; buffer = ""; r(t);
+  }
+}
+async function escrever(bytes){
+  if (escrita.properties.write)
+    return escrita.writeValueWithResponse ? escrita.writeValueWithResponse(bytes) : escrita.writeValue(bytes);
+  return escrita.writeValueWithoutResponse ? escrita.writeValueWithoutResponse(bytes) : escrita.writeValue(bytes);
+}
+async function comando(c, limite=2000){
+  buffer = "";
+  let t;
+  const resposta = new Promise(r => { resolver = r; t = setTimeout(() => { resolver = null; r(""); }, limite); });
+  try { await escrever(new TextEncoder().encode(c+"\r")); } catch(e){ clearTimeout(t); resolver = null; throw e; }
+  const r = await resposta;
+  clearTimeout(t);
+  log(c+" → "+(r.replace(/[\r\n]+/g," | ").trim() || "(sem resposta)"));
+  return r;
+}
+/* Devolve uma lista de bytes por cada centralina que respondeu */
+function ler(resposta, pid){
+  return resposta.split(/[\r\n]+/)
+    .map(l => l.replace(/SEARCHING\.*/i,"").replace(/\s/g,"").toUpperCase())
+    .filter(l => l.startsWith("41"+pid) && /^[0-9A-F]+$/.test(l))
+    .map(l => (l.slice(4).match(/../g) || []).map(x => parseInt(x,16)));
+}
+async function descobrir(){
+  suportados.clear();
+  for (const base of [0,0x20,0x40]){
+    const p = base.toString(16).padStart(2,"0").toUpperCase();
+    const rs = ler(await comando("01"+p, 8000), p);
+    if (!rs.length) break;
+    for (const b of rs) for (let i=0;i<32;i++)
+      if (b[i>>3] & (0x80 >> (i%8))) suportados.add((base+i+1).toString(16).padStart(2,"0").toUpperCase());
+    if (!suportados.has((base+0x20).toString(16).toUpperCase())) break;
+  }
+  return suportados.size > 0;
+}
+async function procurarCanais(servidor){
+  for (const u of SERVICOS){
+    let cs;
+    try { cs = await (await servidor.getPrimaryService(u)).getCharacteristics(); } catch(e){ continue; }
+    const n = cs.find(c => c.properties.notify || c.properties.indicate);
+    const w = cs.find(c => c !== n && (c.properties.write || c.properties.writeWithoutResponse))
+           || cs.find(c => c.properties.write || c.properties.writeWithoutResponse);
+    if (n && w){ log("Serviço "+u); return [n,w]; }
+  }
+  throw new Error("Este leitor usa um canal Bluetooth que a página não conhece.");
+}
+async function pedir(pid){
+  const p = PIDS[pid], b = ler(await comando("01"+pid), pid)[0];
+  if (b && b.length >= p.n){ d[p.k] = p.f(...b); return true; }
+  return false;
+}
+async function lerVolts(){
+  const m = (await comando("ATRV")).match(/(\d+\.\d+)/);
+  if (m){ d.volt = +m[1]; d.voltmin = Math.min(d.voltmin ?? 99, d.volt); }
+}
+async function ligar(){
+  if (!navigator.bluetooth) return estado("Este browser não tem Bluetooth. Abre a página no Bluefy.", "erro");
+  modo = "a ligar"; botoes(); d = {}; zerar();
+  try {
+    estado("Escolhe o leitor OBD na lista.");
+    aparelho = await navigator.bluetooth.requestDevice({acceptAllDevices:true, optionalServices:SERVICOS});
+    aparelho.addEventListener("gattserverdisconnected", () => {
+      if (modo !== "parado"){ modo = "parado"; botoes(); estado("A ligação ao leitor caiu. Toca em Ligar.", "erro"); }
+    });
+    estado("A ligar ao leitor…");
+    const [n,w] = await procurarCanais(await aparelho.gatt.connect());
+    escrita = w;
+    n.addEventListener("characteristicvaluechanged", recebido);
+    await n.startNotifications();
+    await comando("ATZ", 4000); await espera(300);
+    for (const c of ["ATE0","ATL0","ATS0","ATH0","ATSP6"]) await comando(c);
+    estado("A falar com o carro…");
+    await lerVolts(); mostrar();
+    if (!await descobrir()){ await comando("ATSP0"); if (!await descobrir())
+      throw new Error("O leitor ligou, mas o carro não respondeu. Confirma a ignição."); }
+    log("Dados disponíveis: "+[...suportados].join(" "));
+    modo = "ligado"; botoes(); estado("Ligado a "+(aparelho.name || "leitor OBD"), "ok");
+    try { await navigator.wakeLock?.request("screen"); } catch(e){}
+    try { navigator.bluetooth.setScreenDimEnabled?.(true); } catch(e){}
+    await ciclo();
+  } catch(e){
+    log("Erro: "+e.message);
+    const cancelou = e.name === "NotFoundError", caiu = modo === "parado";
+    modo = "parado"; botoes();
+    try { aparelho?.gatt.disconnect(); } catch(_){}
+    if (!caiu) estado(cancelou ? "Nenhum leitor escolhido." : e.message, cancelou ? "" : "erro");
+  }
+}
+function notaConsumo(p){
+  $("nota").textContent = p === "5E" ? "" : p ? "O consumo é uma estimativa calculada pelo ar que entra no motor." :
+    "O carro não disponibiliza dados para calcular o consumo.";
+}
+async function ciclo(){
+  const lentos = ["volt", ...Object.keys(PIDS).filter(p => suportados.has(p) && !["0C","0D","0B","10","5E"].includes(p))];
+  /* Fontes de consumo por ordem de preferência; passa à seguinte se o carro não a enviar */
+  const fontes = ["5E","10","0B"].filter(p => suportados.has(p));
+  let i = 0, falhas = 0, semFonte = 0;
+  notaConsumo(fontes[0]);
+  while (modo === "ligado"){
+    let bom = false;
+    for (const p of ["0D","0C"]) if (await pedir(p)) bom = true;
+    if (fontes.length){
+      if (await pedir(fontes[0])) semFonte = 0;
+      else if (bom && ++semFonte >= 3){ delete d[PIDS[fontes.shift()].k]; semFonte = 0; notaConsumo(fontes[0]); }
+    }
+    const l = lentos[i++ % lentos.length];
+    if (l === "volt") await lerVolts(); else await pedir(l);
+    falhas = bom ? 0 : falhas+1;
+    if (falhas === 5){ d = {volt:d.volt, voltmin:d.voltmin}; ultimo = 0; estado("O carro deixou de responder. A tentar de novo…", "erro"); }
+    if (bom){ if ($("estado").className === "erro") estado("Ligado", "ok"); calcular(); }
+    mostrar();
+    await espera(falhas ? 500 : 20);
+  }
+}
+function parar(){
+  const eraDemo = modo === "demo";
+  modo = "parado"; botoes(); estado("Desligado.");
+  if (!eraDemo) try { aparelho?.gatt.disconnect(); } catch(e){}
+}
+async function demo(){
+  modo = "demo"; botoes(); d = {}; zerar(); estado("Demonstração, valores inventados.");
+  for (let t=0; modo === "demo"; t+=.25){
+    const v = 60+40*Math.sin(t/6), motor = Math.sin(t/6+.8) > -.3;
+    Object.assign(d,{vel:v,rpm:motor?1100+v*14:0,lph:motor?2+v/14:0,agua:86,oleo:91,carga:motor?38:0,dep:62,hv:47,ar:19,volt:14.2,voltmin:12.4});
+    calcular(); mostrar(); await espera(250);
+  }
+}
+function botoes(){
+  $("ligar").textContent = modo === "parado" ? "Ligar" : modo === "a ligar" ? "A ligar…" : "Desligar";
+  $("ligar").disabled = modo === "a ligar";
+  $("demo").disabled = modo !== "parado";
+}
+$("ligar").onclick = () => modo === "parado" ? ligar() : parar();
+$("demo").onclick = demo;
+$("zerar").onclick = zerar;
+document.querySelector("details").ontoggle = () => $("log").textContent = linhas.join("\n");
+$("copiar").onclick = async () => {
+  try { await navigator.clipboard.writeText(linhas.join("\n")); $("copiar").textContent = "Copiado"; }
+  catch(e){ $("copiar").textContent = "Seleciona o texto e copia"; }
+};
+zerar();
+</script>
+</body>
+</html>
