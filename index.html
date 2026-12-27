@@ -116,7 +116,8 @@ function log(t){
 }
 
 /* ---------- Bluetooth ---------- */
-const SERVICOS = [0xfff0, 0xffe0, 0x18f0,
+const VERSAO = "v2";
+const SERVICOS = ["0000fff0-0000-1000-8000-00805f9b34fb", "0000ffe0-0000-1000-8000-00805f9b34fb", "000018f0-0000-1000-8000-00805f9b34fb",
   "e7810a71-73ae-499d-8c15-faa9aef0c3f2", "49535343-fe7d-4ae5-8fa9-9fafd205e455"];
 let aparelho, escrita, buffer = "", resolver = null;
 
@@ -181,12 +182,27 @@ async function lerVolts(){
   const m = (await comando("ATRV")).match(/(\d+\.\d+)/);
   if (m){ d.volt = +m[1]; d.voltmin = Math.min(d.voltmin ?? 99, d.volt); }
 }
+const AJUDA = "Confirma que a ignição está ligada, que o Car Scanner está fechado e que o Bluefy tem permissão em Definições > Privacidade e segurança > Bluetooth.";
+let tentativa = 0;
 async function ligar(){
+  const esta = ++tentativa;
+  let passo = "lista", aviso;
   if (!navigator.bluetooth) return estado("Este browser não tem Bluetooth. Abre a página no Bluefy.", "erro");
   modo = "a ligar"; botoes(); d = {}; zerar();
   try {
     estado("Escolhe o leitor OBD na lista.");
-    aparelho = await navigator.bluetooth.requestDevice({acceptAllDevices:true, optionalServices:SERVICOS});
+    log("A pedir a lista de aparelhos");
+    aviso = setTimeout(() => {
+      if (esta !== tentativa || passo !== "lista") return;
+      log("Sem resposta da lista ao fim de 10 s");
+      modo = "parado"; botoes();
+      estado("Se não vês a lista ou o leitor, toca em Ligar outra vez. "+AJUDA, "erro");
+    }, 10000);
+    const escolhido = await navigator.bluetooth.requestDevice({acceptAllDevices:true, optionalServices:SERVICOS});
+    clearTimeout(aviso);
+    if (esta !== tentativa) return;
+    aparelho = escolhido; passo = "ligação"; modo = "a ligar"; botoes();
+    log("Escolhido: "+(aparelho.name || "sem nome"));
     aparelho.addEventListener("gattserverdisconnected", () => {
       if (modo !== "parado"){ modo = "parado"; botoes(); estado("A ligação ao leitor caiu. Toca em Ligar.", "erro"); }
     });
@@ -207,11 +223,16 @@ async function ligar(){
     try { navigator.bluetooth.setScreenDimEnabled?.(true); } catch(e){}
     await ciclo();
   } catch(e){
-    log("Erro: "+e.message);
-    const cancelou = e.name === "NotFoundError", caiu = modo === "parado";
+    clearTimeout(aviso);
+    if (esta !== tentativa) return;
+    /* O Bluefy pode rejeitar com um simples número em vez de um Error */
+    const texto = e?.message || (e?.name ?? String(e));
+    log("Erro ("+passo+"): "+(e?.name ? e.name+" " : "")+texto);
+    const caiu = modo === "parado" && passo !== "lista";
     modo = "parado"; botoes();
+    if (passo === "lista") return estado("Nenhum leitor escolhido (código "+texto+"). "+AJUDA, "erro");
     try { aparelho?.gatt.disconnect(); } catch(_){}
-    if (!caiu) estado(cancelou ? "Nenhum leitor escolhido." : e.message, cancelou ? "" : "erro");
+    if (!caiu) estado(texto, "erro");
   }
 }
 function notaConsumo(p){
@@ -267,6 +288,14 @@ $("copiar").onclick = async () => {
   catch(e){ $("copiar").textContent = "Seleciona o texto e copia"; }
 };
 zerar();
+log("Painel "+VERSAO+" | "+navigator.userAgent);
+window.addEventListener("error", e => { log("Erro na página: "+e.message); });
+/* O Bluefy pode acrescentar o Bluetooth só depois de a página carregar */
+setTimeout(async () => {
+  if (!navigator.bluetooth) return log("Web Bluetooth: não existe neste browser");
+  try { log("Web Bluetooth: existe | disponível: "+await navigator.bluetooth.getAvailability()); }
+  catch(e){ log("Web Bluetooth: existe | disponibilidade desconhecida"); }
+}, 1000);
 </script>
 </body>
 </html>
