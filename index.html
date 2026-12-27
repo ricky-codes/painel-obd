@@ -28,24 +28,23 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--azul);outline-o
 #barra{display:flex;align-items:center;gap:10px;padding:8px 16px;background:var(--sup);border-bottom:1px solid var(--line)}
 #estado{flex:1;font-size:15px}#estado.erro{color:var(--mau)}#estado.ok{color:var(--bom)}
 #barra button{min-height:44px;background:var(--bg)}#barra button.prim{background:var(--ele)}
-nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--sup);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav button{background:none;border-radius:0;padding:0;min-height:56px;font-size:14px;color:var(--dim);border-top:3px solid transparent}
+nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--sup);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{background:none;border-radius:0;padding:0;min-height:56px;font-size:clamp(12.5px,3.7vw,15px);color:var(--dim);border-top:3px solid transparent}
 nav button[aria-selected=true]{color:var(--ink);border-top-color:var(--azul)}
 #conta{background:var(--mau);color:var(--sup);border-radius:9px;padding:1px 6px;font-size:13px}
-#heroi{background:var(--par);color:#fff;text-align:center;padding:14px 16px 18px;transition:background .5s}
+#heroi{background:var(--par);color:#fff;text-align:center;padding:8px 16px 12px;transition:background .5s}
 #heroi.ele{background:var(--ele)}#heroi.comb{background:var(--comb)}
-#heroi .n{font-size:min(38vw,168px);line-height:.95}
-#heroi .par{display:flex;justify-content:space-around;margin-top:14px}#heroi .par .n{font-size:30px;line-height:1.1}
-.velho{opacity:.45}
-.nivel{margin:14px 0}.nivel>div:first-child,.l{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
-.pista{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:6px}.pista i{display:block;height:100%;width:0;background:var(--azul)}
-.l{padding:11px 0;border-bottom:1px solid var(--line)}.l:last-child{border:0}.l .n{font-size:20px;white-space:nowrap}.l small{font-size:14px;color:var(--dim);font-weight:400;letter-spacing:0}
+#heroi .n{font-size:min(33vw,150px);line-height:.95}
+#heroi .par{display:flex;justify-content:space-around;margin-top:8px}#heroi .par .n{font-size:30px;line-height:1.1}
+.l{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#chave{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+#chave>div{background:var(--sup);padding:10px 6px;text-align:center}#chave .n{font-size:32px;line-height:1.15}
+#chave small{font-size:15px;color:var(--dim);font-weight:500}#chave .est{font-size:14px;min-height:20px;color:var(--dim)}
+#chave .frio{color:var(--azul)}#chave .bom{color:var(--bom)}#chave .mau{color:var(--mau);font-weight:700}
+.l{padding:11px 0;border-bottom:1px solid var(--line)}.l:last-child{border:0}.l .n{font-size:26px;line-height:1.2;white-space:nowrap}.l small{font-size:14px;color:var(--dim);font-weight:400;letter-spacing:0}
 .cx{background:var(--sup);border-radius:14px;padding:4px 16px}
 #minutos{display:flex;align-items:flex-end;gap:4px;height:96px;margin-top:8px;border-bottom:1px solid var(--line)}
 #minutos i{flex:1;max-width:36px;background:var(--lar);border-radius:3px 3px 0 0;min-height:3px}#minutos i.e{background:var(--azul)}
-.volt{font-size:72px;line-height:1.1}
-svg{display:block;width:100%;height:120px}
-.eixo{display:flex;justify-content:space-between}
 input{width:96px;min-height:44px;font-size:16px;text-align:right;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--bg);color:var(--ink)}
 .cod{padding:12px 0;border-bottom:1px solid var(--line)}.cod:last-child{border:0}
 pre{font-size:12px;white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto;background:var(--sup);padding:10px;border-radius:10px}
@@ -63,59 +62,45 @@ summary{min-height:44px;padding-top:10px}
     <div class="par"><div><span class="n" data-v="inst">--</span> <span id="u-inst">L/100</span><div class="peq">Consumo agora</div></div>
     <div><span class="n" data-v="rpm">--</span> rpm<div class="peq">Motor a gasolina</div></div></div>
   </div>
-  <section>
-    <button id="demo" style="width:100%;margin-top:16px">Ver demonstração</button>
-    <div class="nivel"><div><span>Bateria híbrida</span><span class="n"><span data-v="hv">--</span> %</span></div><div class="pista"><i data-b="hv"></i></div></div>
-    <div class="nivel"><div><span>Depósito</span><span class="n"><span data-v="dep">--</span> %</span></div><div class="pista"><i data-b="dep" style="background:var(--lar)"></i></div></div>
-    <h2>Viagem</h2>
-    <div class="cx" id="viagem"></div>
-    <h2>Consumo por minuto</h2>
-    <div id="minutos"></div>
-    <p class="peq dim" id="minnota">Aparece uma barra por cada minuto de condução.</p>
-    <div class="cx"><label class="l"><span>Preço da gasolina, €/L</span><input id="preco" inputmode="decimal" placeholder="0,00"></label></div>
-    <div class="linha"><button id="zerar">Repor viagem</button></div>
-    <p class="peq dim" id="nota"></p>
-  </section>
+  <div id="chave"></div>
+  <section><button id="demo" style="width:100%;margin-top:16px">Ver demonstração</button></section>
 </div>
-<div id="t-motor" hidden><section id="grupos"></section></div>
-<div id="t-bateria" hidden><section>
-  <h2>Bateria de 12 V</h2>
-  <div class="n volt"><span data-v="volt">--</span> <small class="dim" style="font-size:24px">V</small></div>
-  <p id="leitura">Liga o leitor para ver a tensão.</p>
-  <svg id="graf" viewBox="0 0 300 100" preserveAspectRatio="none" role="img" aria-label="Tensão ao longo do tempo"></svg>
-  <div class="eixo peq dim"><span id="g-min"></span><span id="g-tit">Últimos 5 minutos</span><span id="g-max"></span></div>
-  <h2>Teste ao ligar o carro</h2>
-  <p>Mede só a tensão, o mais depressa que o leitor deixar, durante 30 segundos. Assim vês se ela cai no momento em que o EPC costuma acender.</p>
-  <p class="dim">Com a ignição desligada e o leitor já ligado, começa o teste e só depois liga o carro. Faz isto estacionado.</p>
-  <div class="linha"><button id="teste" class="prim" disabled>Começar teste</button></div>
-  <div id="resultado" role="status"></div>
-  <h2>Testes guardados</h2>
-  <div class="cx" id="testes"></div>
-  <p class="peq dim">Os leitores baratos podem errar algumas décimas e não apanham quebras muito curtas. Um resultado normal aqui não substitui um teste de carga.</p>
+<div id="t-motor" hidden><section id="g-motor"></section></div>
+<div id="t-hibrido" hidden><section id="g-hibrido"></section></div>
+<div id="t-viagem" hidden><section>
+  <h2>Esta viagem</h2>
+  <div class="cx" id="viagem"></div>
+  <h2>Consumo por minuto</h2>
+  <div id="minutos"></div>
+  <p class="peq dim" id="minnota">Aparece uma barra por cada minuto de condução.</p>
+  <div class="cx"><label class="l"><span>Preço da gasolina, €/L</span><input id="preco" inputmode="decimal" placeholder="0,00"></label></div>
+  <div class="linha"><button id="zerar">Repor viagem</button></div>
+  <p class="peq dim" id="nota"></p>
 </section></div>
-<div id="t-erros" hidden><section>
+<div id="t-mais" hidden><section>
+  <div id="g-carro"></div>
   <h2>Erros do motor</h2>
-  <p id="resumo">São lidos sempre que o carro responde.</p>
+  <p id="resumo">São lidos quando o carro responde.</p>
   <div class="cx" id="codigos" hidden></div>
-  <div class="linha"><button id="lererros" class="prim" disabled>Ler outra vez</button></div>
-  <h2>Já apanhados</h2>
-  <div class="cx" id="vistos"></div>
-  <p class="peq dim">Aqui só chegam erros do motor e emissões. Travões, volante, caixa e airbag continuam a precisar do VCDS. A página não apaga erros.</p>
-  <h2>Relatório</h2>
-  <p>Junta valores, testes, erros e registo técnico num texto.</p>
-  <div class="linha"><button id="copiar">Copiar relatório</button></div>
+  <div class="linha"><button id="lererros" disabled>Ler erros outra vez</button></div>
+  <div id="cvistos"><h2>Erros anteriores</h2><div class="cx" id="vistos"></div></div>
+  <h2>Dados que faltam</h2>
+  <p id="faltam">Aparecem aqui depois de ligares ao carro.</p>
+  <div class="linha"><button id="procurar" disabled>Procurar outra vez</button><button id="copiar">Copiar relatório</button></div>
   <details><summary>Registo técnico</summary><pre id="log"></pre></details>
+  <p class="peq dim">Só faz leituras, não altera nada no carro. Pedidos da Volkswagen adaptados do <a href="https://github.com/OBDb" style="color:inherit">OBDb</a>, licença CC BY-SA 4.0.</p>
 </section></div>
 </main>
 <nav role="tablist">
 <button role="tab" data-t="conduzir" aria-selected="true">Condução</button>
 <button role="tab" data-t="motor" aria-selected="false">Motor</button>
-<button role="tab" data-t="bateria" aria-selected="false">12 V</button>
-<button role="tab" data-t="erros" aria-selected="false">Erros <span id="conta" hidden></span></button>
+<button role="tab" data-t="hibrido" aria-selected="false">Híbrido</button>
+<button role="tab" data-t="viagem" aria-selected="false">Viagem</button>
+<button role="tab" data-t="mais" aria-selected="false">Mais <span id="conta" hidden></span></button>
 </nav>
 <script>
 "use strict";
-const VERSAO = "v3";
+const VERSAO = "v4";
 const $ = id => document.getElementById(id);
 const espera = ms => new Promise(r => setTimeout(r, ms));
 const num = (v,c=0) => v == null || !isFinite(v) ? "--" : v.toFixed(c).replace(".",",");
@@ -133,15 +118,41 @@ const PIDS = {
   "45":["borbR",1,pc], "46":["rua",1,a=>a-40], "49":["pedD",1,pc], "4A":["pedE",1,pc], "4C":["borbP",1,pc],
   "5B":["hv",1,pc], "5C":["oleo",1,a=>a-40], "5E":["lph",2,(a,b)=>w(a,b)/20], "62":["bin",1,a=>a-125], "63":["binRef",2,w]
 };
-const GRUPOS = [
-  ["Temperaturas",[["agua","Água do motor","°C",0],["oleo","Óleo","°C",0],["ar","Ar de admissão","°C",0],["rua","Exterior","°C",0],["cat","Catalisador","°C",0]]],
-  ["Motor a gasolina",[["rpm","Rotações","rpm",0],["kw","Potência estimada","kW",0],["bin","Binário","%",0],["carga","Carga","%",0],["turbo","Pressão do turbo","bar",2],["avanco","Avanço da ignição","°",1],["ligado","Tempo desde o arranque","min",0]]],
-  ["Acelerador e borboleta",[["pedD","Pedal, sensor 1","%",1],["pedE","Pedal, sensor 2","%",1],["borbP","Borboleta pedida","%",1],["borb","Borboleta, posição","%",1],["borbR","Borboleta, relativa","%",1]],
-    "É esta a parte que o EPC vigia. Ao carregar devagar no pedal, os dois sensores devem subir sem saltos. É normal terem valores diferentes entre si."],
-  ["Combustível",[["lphE","Consumo","L/h",1],["rail","Pressão de injeção","bar",0],["lambda","Lambda pedido","",2],["corrC","Correção imediata","%",1],["corrL","Correção aprendida","%",1]]],
-  ["Outros",[["voltC","Tensão na centralina","V",2],["map","Pressão na admissão","kPa",0],["baro","Pressão atmosférica","kPa",0],["maf","Caudal de ar","g/s",1],["kmLuz","Percorridos com luz de avaria","km",0],["kmApag","Desde que se apagaram erros","km",0]]]
+/* Dados próprios da Volkswagen (UDS, serviço 22, só leitura). Cada linha: chave, centralina, pedido, conta, mínimo, máximo.
+   Para a mesma chave vale o primeiro que responder com um valor possível.
+   Fontes: OBDb, Volkswagen-Passat, Volkswagen-Golf e Volkswagen-GTE (CC BY-SA 4.0). */
+const kel = b => w(b[0],b[1])/10-273.1, i32 = b => (b[0]<<24)|(b[1]<<16)|(b[2]<<8)|b[3];
+const divisor = (v,ds,a,b) => { for (const x of ds) if (v/x >= a && v/x <= b) return v/x; return NaN; };
+const tempHV = b => b[0] >= 70 ? b[0]-100 : w(b[0],b[1])/64;
+const VW = [
+  ["oleo","7E0","F45C",b=>b[0]-40,-40,160], ["oleo","7E0","11BD",kel,-40,160], ["oleo","7E0","11BE",kel,-40,160],
+  ["caixaT","7E1","2104",b=>b[0]-40,-39,160], ["mud","7E1","3816",b=>b[0],0,12], ["pos","7E1","3815",b=>b[0],0,5],
+  ["hvV","7E5","1E3B",b=>divisor(w(b[0],b[1]),[4,10],220,430),220,430],
+  ["hvA","7E5","1E3D",b=>b.length === 3 ? ((b[0]<<16)|(b[1]<<8)|b[2])/100-1500 : w(b[0],b[1])/4-511,-500,500],
+  ["hvTmax","7E5","1E0E",tempHV,-40,90], ["hvTmin","7E5","1E0F",tempHV,-40,90],
+  ["celMax","7E5","1E33",b=>divisor(w(b[0],b[1]),[4096,1000,10000],2.5,4.4),2.5,4.4], ["celMin","7E5","1E34",b=>divisor(w(b[0],b[1]),[4096,1000,10000],2.5,4.4),2.5,4.4],
+  ["hv","7E5","028C",b=>b[0]/2.55,0,100],
+  ["autTot","710","2AB5",b=>w(b[0],b[1]),0,1500], ["autEle","710","2AB5",b=>b[4],0,99],
+  ["batV","710","2A07",b=>w(b[0],b[1])/1000+4,8,17], ["batA","710","2A09",b=>i32(b)/1000,-400,400], ["batSoc","710","2A0C",b=>b[0],0,100], ["batT","710","2A0B",b=>b[0]-40,-39,90],
+  ["odo","714","22B8",b=>(i32(b)>>>0)/1000,1,999999], ["odo","714","2203",b=>(b[0]<<16)|(b[1]<<8)|b[2],1,999999],
+  ["litros","714","2206",b=>b[0],0,70], ["rua","714","220C",b=>b[0]/2-50,-45,60]
 ];
-const SEMPRE = ["05","0F","2F","5B"];
+const RX = {"710":"77A","714":"77E"};
+const POS = ["P","R","N","D","S","M"], MUD = {0:"N",2:"1",3:"2",4:"3",5:"4",6:"5",7:"6",8:"7",9:"8",12:"R"};
+const NOMES = {oleo:"Temperatura do óleo",caixaT:"Temperatura da caixa",hvV:"Tensão da bateria híbrida",hvTmax:"Temperatura da bateria híbrida",celMax:"Tensão das células",autEle:"Autonomia elétrica",autTot:"Autonomia total",batSoc:"Carga da bateria de 12 V",odo:"Quilómetros totais",rua:"Temperatura exterior",mud:"Mudança engrenada",litros:"Litros no depósito"};
+const GRUPOS = {
+ motor:[
+  ["Temperaturas",[["oleo","Óleo","°C",0],["agua","Água","°C",0],["caixaT","Caixa","°C",0],["ar","Ar de admissão","°C",0],["cat","Catalisador","°C",0]]],
+  ["Desempenho",[["rpm","Rotações","rpm",0],["nm","Binário","Nm",0],["cv","Potência estimada","cv",0],["turbo","Pressão do turbo","bar",2],["carga","Carga do motor","%",0],["mudT","Mudança","",0]]],
+  ["Combustível",[["lphE","Consumo","L/h",1],["rail","Pressão de injeção","bar",0],["lambda","Lambda pedido","",2],["corrC","Correção imediata","%",1],["corrL","Correção aprendida","%",1]]],
+  ["Acelerador e ar",[["pedD","Pedal","%",0],["borb","Borboleta","%",0],["avanco","Avanço da ignição","°",1],["maf","Caudal de ar","g/s",1],["map","Pressão na admissão","kPa",0],["baro","Pressão atmosférica","kPa",0]]]],
+ hibrido:[
+  ["Bateria híbrida",[["hv","Carga","%",0],["autEle","Autonomia elétrica","km",0],["hvKW","Potência","kW",1],["hvV","Tensão","V",0],["hvA","Corrente","A",0],["hvTmax","Temperatura máxima","°C",0],["hvTmin","Temperatura mínima","°C",0],["celMax","Célula mais alta","V",3],["celMin","Célula mais baixa","V",3],["celDif","Diferença entre células","mV",0]]],
+  ["Bateria de 12 V",[["v12","Tensão","V",1],["batSoc","Carga","%",0],["batA","Corrente","A",1],["batT","Temperatura","°C",0]]]],
+ carro:[
+  ["Carro",[["odo","Quilómetros totais","km",0],["autTot","Autonomia total","km",0],["litros","Gasolina no depósito","L",0],["dep","Depósito","%",0],["rua","Temperatura exterior","°C",1],["ligado","Tempo desde o arranque","min",0],["kmApag","Desde que se apagaram erros","km",0]]]]
+};
+const SEMPRE = ["05","0F","2F","5B","46"];
 const CODIGOS = {
   P0120:"Sensor A da borboleta ou do pedal: circuito",P0121:"Sensor A da borboleta ou do pedal: valor implausível",P0122:"Sensor A da borboleta ou do pedal: sinal baixo",P0123:"Sensor A da borboleta ou do pedal: sinal alto",
   P0220:"Sensor B da borboleta ou do pedal: circuito",P0221:"Sensor B da borboleta ou do pedal: valor implausível",P0222:"Sensor B da borboleta ou do pedal: sinal baixo",P0223:"Sensor B da borboleta ou do pedal: sinal alto",
@@ -156,11 +167,11 @@ const CODIGOS = {
 
 /* ---------- Estado ---------- */
 let modo = "parado", aba = "conduzir", d = {}, suportados = new Set(), ultimo = 0;
-let pedidoErros = false, pedidoTeste = false, emTeste = null, semCarro = false, serie = [], erros = null;
+let pedidoErros = false, pedidoProcura = false, semCarro = false, erros = null, vw = [], procurou = false, semExternas = false;
 const nova = () => ({km:0,kmE:0,l:0,s:0,min:[],at:{km:0,l:0,s:0,kmE:0},quando:Date.now()});
 let viagem = ler_("viagem", null);
 if (!viagem || Date.now()-viagem.quando > 2*3600000) viagem = nova();
-let testes = ler_("testes", []), vistos = ler_("vistos", []);
+let vistos = ler_("vistos", []);
 $("preco").value = ler_("preco", "");
 
 const linhas = [];
@@ -174,8 +185,7 @@ function botoes(){
   $("ligar").className = modo === "parado" ? "prim" : "";
   $("ligar").disabled = modo === "a ligar";
   $("demo").hidden = modo !== "parado";
-  $("teste").disabled = modo !== "ligado" || !!emTeste;
-  $("lererros").disabled = modo !== "ligado" || semCarro || !!emTeste;
+  $("lererros").disabled = $("procurar").disabled = modo !== "ligado" || semCarro;
 }
 
 /* ---------- Contas ---------- */
@@ -200,12 +210,13 @@ function calcular(){
   d.inst = lh == null ? null : anda ? Math.min(lh/d.vel*100, 99) : lh;
   $("u-inst").textContent = anda ? "L/100" : "L/h";
   d.turbo = d.map != null && d.baro != null ? (d.map-d.baro)/100 : null;
-  d.kw = d.rpm === 0 ? 0 : d.bin != null && d.binRef != null && d.rpm != null ? Math.max(0, d.bin/100*d.binRef*d.rpm/9549) : null;
+  d.nm = d.rpm === 0 ? 0 : d.bin != null && d.binRef != null ? Math.max(0, d.bin/100*d.binRef) : null;
+  d.cv = d.rpm === 0 ? 0 : d.bin != null && d.binRef != null && d.rpm != null ? Math.max(0, d.bin/100*d.binRef*d.rpm/7023.5) : null;
   if (Date.now()-viagem.quando > 5000){ viagem.quando = Date.now(); gravar("viagem", viagem); }
 }
-function guardarVolt(v){
-  d.volt = v; const t = performance.now();
-  serie.push([t,v]); while (serie.length && t-serie[0][0] > 300000) serie.shift();
+function derivar(){
+  d.v12 = d.batV ?? d.volt; d.hvKW = d.hvV != null && d.hvA != null ? Math.abs(d.hvV*d.hvA)/1000 : null;
+  d.celDif = d.celMax != null && d.celMin != null ? (d.celMax-d.celMin)*1000 : null;
 }
 
 /* ---------- Ecrã ---------- */
@@ -217,7 +228,14 @@ function mostrar(){
   const h = $("heroi"), sem = d.vel == null;
   h.className = sem ? "" : d.rpm > 0 ? "comb" : d.vel > 0 ? "ele" : "";
   $("modo").textContent = sem ? "Sem dados" : d.rpm > 0 ? "A gasolina" : d.vel > 0 ? "Elétrico" : "Parado";
+  derivar();
   if (aba === "conduzir"){
+    const t = (n,v,u,e="",c="") => `<div><div class="peq">${n}</div><div class="n">${v}<small> ${u}</small></div><div class="est ${c}">${e}</div></div>`;
+    const temp = (n,v,f,q) => v == null ? t(n,"--","°C") : t(n,num(v),"°C",...(v < f ? ["Frio","frio"] : v > q ? ["Muito quente","mau"] : ["Normal","bom"]));
+    $("chave").innerHTML = temp("Óleo",d.oleo,70,130)+temp("Água",d.agua,70,112)+temp("Caixa",d.caixaT,35,120)
+      + t("Bateria híbrida",num(d.hv),"%", d.autEle != null ? num(d.autEle)+" km" : "") + t("Depósito",num(d.dep),"%", d.litros != null ? num(d.litros)+" L" : "") + t("Bateria 12 V",num(d.v12,1),"V");
+  }
+  if (aba === "viagem"){
     const v = viagem, p = parseFloat($("preco").value.replace(",",".")), m = Math.floor(v.s/60);
     $("viagem").innerHTML = linha("Média", v.km > .1 ? num(v.l/v.km*100,1) : "--", "L/100")
       + linha("Distância", num(v.km,1), "km") + linha("Com o motor desligado", v.km > .1 ? num(v.kmE/v.km*100) : "--", "%")
@@ -228,31 +246,18 @@ function mostrar(){
     $("minutos").hidden = !v.min.length;
     if (v.min.length) $("minnota").textContent = `Azul: mais de metade do minuto com o motor desligado. Máximo da escala: ${num(max)} L/100.`;
   }
-  if (aba === "motor") $("grupos").innerHTML = GRUPOS.map(([t,ms,nota]) => {
-    const r = ms.filter(([k]) => d[k] != null).map(([k,n,u,c]) => linha(n, num(k === "ligado" ? d[k]/60 : d[k], c), u)).join("");
-    return r && `<h2>${t}</h2>${nota ? `<p class="peq dim">${nota}</p>` : ""}<div class="cx">${r}</div>`;
-  }).join("") || "<h2>Motor</h2><p>Os valores aparecem aqui quando o carro responder. Só se mostram os que ele enviar.</p>";
-  if (aba === "bateria"){
-    const v = d.volt;
-    $("leitura").textContent = v == null ? "Liga o leitor para ver a tensão." :
-      v >= 13.2 ? "A bateria está a ser carregada pelo carro." :
-      semCarro ? (v >= 12.5 ? "Normal para uma bateria em repouso." : "Baixa para uma bateria em repouso. Vale a pena um teste de carga.") :
-      "Não parece estar a ser carregada. É normal só com a ignição ligada. Com o carro em READY, o esperado é passar dos 13 V.";
-    if (!emTeste || emTeste.p.length > 1) desenhar(emTeste ? emTeste.p : ultimoTeste || serie, emTeste || ultimoTeste);
+  for (const [g,a] of [["motor","motor"],["hibrido","hibrido"],["carro","mais"]]) if (aba === a) $("g-"+g).innerHTML = GRUPOS[g].map(([t,ms]) => {
+    const f = (k,c) => k === "mudT" ? d.mud == null ? null : (POS[d.pos] && d.pos !== d.mud && "DSM".includes(POS[d.pos]) ? POS[d.pos] : "")+(d.pos === 0 ? "P" : MUD[d.mud] ?? "") || null
+      : d[k] == null ? null : k === "odo" ? Math.round(d[k]).toLocaleString("pt-PT") : num(k === "ligado" ? d[k]/60 : d[k], c);
+    const r = ms.map(([k,n,u,c]) => [n,f(k,c),u]).filter(x => x[1] != null).map(x => linha(...x)).join("");
+    return r && `<h2>${t}</h2><div class="cx">${r}</div>`;
+  }).join("") || (g === "carro" ? "" : "<h2>Sem dados</h2><p>Os valores aparecem aqui quando o carro responder.</p>");
+  if (aba === "mais" && procurou){
+    const f = Object.keys(NOMES).filter(k => d[k] == null).map(k => NOMES[k]);
+    $("faltam").textContent = f.length ? "O carro não respondeu a: "+f.join(", ").toLowerCase()+"." : "Nenhum. O carro respondeu a tudo.";
   }
 }
-let ultimoTeste = null;
-function desenhar(p, teste){
-  $("g-tit").textContent = teste ? "Teste, 30 segundos" : "Últimos 5 minutos";
-  if (p.length < 2){ $("graf").innerHTML = ""; return; }
-  const vs = p.map(x => x[1]), a = Math.floor(Math.min(...vs)-.3), b = Math.ceil(Math.max(...vs)+.3), t0 = p[0][0], dt = p[p.length-1][0]-t0 || 1;
-  $("graf").innerHTML = `<polyline fill="none" stroke="var(--azul)" stroke-width="2.5" vector-effect="non-scaling-stroke" points="${p.map(([t,v]) => ((t-t0)/dt*300).toFixed(1)+","+(100-(v-a)/(b-a)*100).toFixed(1)).join(" ")}"/>`;
-  $("g-min").textContent = "Escala: "+a+" V"; $("g-max").textContent = "a "+b+" V";
-}
 const data = t => new Date(t).toLocaleString("pt-PT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
-function mostrarTestes(){
-  $("testes").innerHTML = testes.map(t => `<div class="l"><span>${data(t.t)}<br><small>${t.epc == null ? "EPC não indicado" : t.epc ? "EPC acendeu" : "Sem EPC"}</small></span><span class="n">${num(t.min,1)} <small>V mín.</small></span></div>`).join("") || "<p>Ainda não há testes.</p>";
-}
 const TIPOS = {"43":"Guardado","47":"Pendente","4A":"Permanente"};
 function mostrarErros(){
   const n = erros ? new Set(erros.lista.map(e => e.c)).size : 0;
@@ -261,7 +266,7 @@ function mostrarErros(){
     (n ? (n === 1 ? "1 erro encontrado" : n+" erros encontrados") : "Sem erros do motor")+". Leitura às "+new Date(erros.t).toTimeString().slice(0,5)+"."+(erros.luz ? " A luz de avaria do motor está pedida." : "");
   const it = e => `<div class="cod"><b>${e.c}</b> <span class="dim">${e.t ? data(e.t) : e.tipo}</span><br>${CODIGOS[e.c] || "Sem descrição aqui. Procura o código no VCDS."}</div>`;
   $("codigos").hidden = !n; $("codigos").innerHTML = n ? erros.lista.map(it).join("") : "";
-  $("vistos").innerHTML = vistos.map(it).join("") || "<p>Nenhum até agora.</p>";
+  $("vistos").innerHTML = vistos.map(it).join(""); $("cvistos").hidden = !vistos.length;
 }
 
 /* ---------- Bluetooth ---------- */
@@ -316,8 +321,49 @@ async function pedir(pid){
 }
 async function lerVolts(){
   const m = (await comando("ATRV", 1500, true)).match(/(\d+\.\d+)/);
-  if (m) guardarVolt(+m[1]);
-  return m ? +m[1] : null;
+  if (m) d.volt = +m[1];
+}
+/* Resposta a um pedido 22, numa trama ou em várias ("0:62...", "1:...") */
+function uds(r, did){
+  const ls = limpar(r); let t = ls.find(l => l.startsWith("62"+did));
+  if (!t){ const m = ls.filter(l => /^[0-9A-F]:/.test(l)).map(l => l.slice(2)).join(""), n = parseInt(ls.find(l => /^[0-9A-F]{3}$/.test(l)),16); if (m.startsWith("62"+did)) t = n ? m.slice(0,n*2) : m; }
+  return t && /^[0-9A-F]+$/.test(t) ? (t.slice(6).match(/../g) || []).map(x => parseInt(x,16)) : null;
+}
+/* Fala com uma centralina e volta sempre ao modo normal */
+async function naCentralina(ecu, f){
+  if (!/OK/.test(await comando("ATSH"+ecu, 1500, true))) return;
+  try {
+    if (RX[ecu]) for (const c of ["ATCRA"+RX[ecu],"ATFCSH"+ecu,"ATFCSD300000","ATFCSM1"]) await comando(c, 1500, true);
+    await f();
+  } finally { for (const c of RX[ecu] ? ["ATFCSM0","ATAR","ATSH7DF"] : ["ATSH7DF"]) await comando(c, 1500, true); }
+}
+const valor = (x,b) => { const v = b && b.length ? x[3](b) : NaN; return isFinite(v) && v >= x[4] && v <= x[5] ? v : null; };
+async function procurarVW(){
+  pedidoProcura = false; estado("A procurar mais dados do carro…"); vw = [];
+  /* O pedido genérico tem prioridade, se o carro responder mesmo a ele */
+  const genericos = new Set(); for (const p of ["5C","5B","46"]) if (suportados.has(p) && await pedir(p)) genericos.add(PIDS[p][0]);
+  for (const ecu of new Set(VW.map(x => x[1]))){
+    if (RX[ecu] && semExternas) continue;
+    await naCentralina(ecu, async () => {
+      const lidos = {};
+      for (const x of VW.filter(x => x[1] === ecu)){
+        if (vw.some(y => y[0] === x[0]) || genericos.has(x[0])) continue;
+        const b = x[2] in lidos ? lidos[x[2]] : lidos[x[2]] = uds(await comando("22"+x[2], 1500), x[2]), v = valor(x,b);
+        if (v != null){ d[x[0]] = v; vw.push(x); }
+      }
+    });
+  }
+  procurou = true; log("Dados VW: "+(vw.map(x => x[0]+"="+x[1]+"/"+x[2]).join(" ") || "nenhum"));
+}
+/* Relê os dados de uma centralina de cada vez */
+async function lerVW(ecu){
+  await naCentralina(ecu, async () => {
+    const lidos = {};
+    for (const x of vw.filter(x => x[1] === ecu)){
+      const b = x[2] in lidos ? lidos[x[2]] : lidos[x[2]] = uds(await comando("22"+x[2], 1500, true), x[2]), v = valor(x,b);
+      x.f = v == null ? (x.f || 0)+1 : 0; if (v != null) d[x[0]] = v; else if (x.f >= 3) delete d[x[0]];
+    }
+  });
 }
 /* Junta as tramas CAN de cada centralina (com cabeçalhos ligados) */
 function juntar(r){
@@ -368,13 +414,13 @@ async function procurarCanais(g){
 async function preparar(){
   const [n,e] = await prazo(aparelho.gatt.connect().then(procurarCanais), 20000, "O leitor não respondeu. Desliga-o da tomada OBD e volta a encaixar.");
   escrita = e; n.addEventListener("characteristicvaluechanged", recebido); await n.startNotifications();
-  await comando("ATZ", 4000); await espera(300);
-  for (const c of ["ATE0","ATL0","ATS0","ATH0","ATSP6"]) await comando(c);
+  await comando("ATZ", 4000); await espera(300); await configurar();
 }
+const configurar = async () => { for (const c of ["ATE0","ATL0","ATS0","ATH0","ATSP6","ATSH7DF"]) await comando(c); };
 async function ligar(){
   if (!navigator.bluetooth) return estado("Este browser não tem Bluetooth. Abre a página no Bluefy.", "erro");
   const esta = ++tentativa; let naLista = true;
-  modo = "a ligar"; botoes(); d = {}; serie = []; ultimo = 0; mostrar(); estado("Escolhe o leitor na lista.");
+  modo = "a ligar"; botoes(); d = {}; ultimo = 0; semExternas = false; mostrar(); estado("Escolhe o leitor na lista.");
   const aviso = setTimeout(() => { if (esta === tentativa && naLista){ modo = "parado"; botoes(); estado("Se não vês o leitor na lista, toca em Ligar outra vez. "+AJUDA, "erro"); } }, 10000);
   try {
     const a = await navigator.bluetooth.requestDevice({acceptAllDevices:true, optionalServices:SERVICOS});
@@ -396,17 +442,16 @@ async function ligar(){
     } catch(e){
       const t = e?.message || String(e); log("Erro (ligação): "+t);
       if (esta !== tentativa || modo === "parado") return;
-      emTeste = null; ultimo = 0;
+      ultimo = 0;
       if (++falhas >= 4){ parar(); return estado(t+" Toca em Ligar para tentar de novo.", "erro"); }
       await espera(1500);
     }
   }
 }
 async function ciclo(esta){
-  let fontes = [], fonteMa = 0, i = 0, j = 0, falhas = 0, proxima = 0, desde = Date.now();
+  let fontes = [], fonteMa = 0, i = 0, j = 0, falhas = 0, proxima = 0, desde = Date.now(), vez = 0, quandoVW = 0, externa = 0, repetiu = false;
   semCarro = true; botoes();
   while (modo === "ligado" && esta === tentativa){
-    if (pedidoTeste){ await teste(esta); proxima = 0; continue; }
     if (semCarro){
       await lerVolts();
       if (Date.now() >= proxima){
@@ -415,7 +460,7 @@ async function ciclo(esta){
           semCarro = false; falhas = 0; ultimo = 0; for (const k in vazios) delete vazios[k];
           fontes = ["5E","10","0B"].filter(p => suportados.has(p)); fonteMa = 0;
           $("nota").textContent = fontes[0] === "5E" ? "" : fontes.length ? "O consumo é uma estimativa calculada pelo ar que entra no motor." : "O carro não envia dados para calcular o consumo.";
-          estado("Ligado ao carro", "ok"); botoes(); pedidoErros = true; continue;
+          estado("Ligado ao carro", "ok"); botoes(); pedidoErros = true; pedidoProcura = true; repetiu = false; continue;
         }
         proxima = Date.now()+5000;
       }
@@ -423,6 +468,7 @@ async function ciclo(esta){
       if (Date.now()-desde > 600000){ parar(); return estado("Desligado ao fim de 10 minutos sem ignição, para poupar a bateria."); }
       mostrar(); await espera(700); continue;
     }
+    if (pedidoProcura){ await procurarVW(); externa = quandoVW = Date.now(); estado("Ligado ao carro", "ok"); }
     if (pedidoErros){ estado("A ler erros…"); await lerErros(); estado("Ligado ao carro", "ok"); }
     let bom = false;
     for (const p of ["0D","0C"]) if (await pedir(p)) bom = true;
@@ -430,60 +476,42 @@ async function ciclo(esta){
       if (await pedir(fontes[0])) fonteMa = 0;
       else if (bom && ++fonteMa >= 3){ delete d[PIDS[fontes.shift()][0]]; fonteMa = 0; }
     }
-    const ok = p => suportados.has(p) && PIDS[p] && !(vazios[p] >= 3) && !["0D","0C",fontes[0]].includes(p);
+    const ok = p => suportados.has(p) && PIDS[p] && !(vazios[p] >= 3) && !vw.some(x => x[0] === PIDS[p][0]) && !["0D","0C",fontes[0]].includes(p);
     const base = ["volt", ...SEMPRE.filter(ok)], extra = Object.keys(PIDS).filter(p => ok(p) && !SEMPRE.includes(p));
-    if (aba === "bateria") await lerVolts();
     const b = base[i++ % base.length]; if (b === "volt") await lerVolts(); else await pedir(b);
     if (aba === "motor" && extra.length) for (let k=0;k<3;k++) await pedir(extra[j++ % extra.length]);
+    const ecus = [...new Set(vw.map(x => x[1]))];
+    if (bom && ecus.length && Date.now()-quandoVW > 1500){
+      /* No separador do híbrido, a bateria híbrida é lida vez sim, vez não */
+      const e = aba === "hibrido" && ecus.includes("7E5") && vez % 2 ? "7E5" : ecus[(aba === "hibrido" ? vez >> 1 : vez) % ecus.length];
+      vez++; await lerVW(e); if (RX[e]) externa = Date.now(); quandoVW = Date.now();
+    }
     falhas = bom ? 0 : falhas+1;
-    if (falhas >= 4){ semCarro = true; desde = Date.now(); proxima = 0; d = {volt:d.volt}; ultimo = 0; botoes(); }
+    if (falhas >= 4){
+      /* Se o leitor não voltou ao normal depois de falar com outra centralina, deixa de o fazer */
+      if (Date.now()-externa < 12000 && !repetiu){ repetiu = true; log("Sem resposta depois de outra centralina, a repor o leitor"); await comando("ATD"); await configurar(); falhas = 0; if (await pedir("0D") && Date.now()-externa < 20000){ semExternas = true; vw = vw.filter(x => !RX[x[1]]); log("Centralinas 710 e 714 desativadas"); } continue; }
+      await comando("ATD"); await configurar(); procurou = false; semCarro = true; desde = Date.now(); proxima = 0; d = {volt:d.volt}; ultimo = 0; botoes(); }
     else if (bom) calcular();
     mostrar(); await espera(20);
   }
 }
-/* ---------- Teste de tensão ---------- */
-async function teste(esta){
-  pedidoTeste = false; ultimoTeste = null; const t0 = performance.now(); emTeste = {p:[]}; botoes();
-  while (performance.now()-t0 < 30000 && modo !== "parado" && esta === tentativa){
-    let v;
-    if (modo === "demo"){ const t = (performance.now()-t0)/1000; v = t < 6 ? 12.5 : t < 7 ? 11.2 : 14.3; await espera(120); guardarVolt(v); }
-    else v = await lerVolts();
-    if (v != null) emTeste.p.push([performance.now(), v]);
-    $("resultado").innerHTML = `<p><b>Liga o carro agora.</b> Faltam ${Math.ceil((30000-performance.now()+t0)/1000)} s. ${emTeste.p.length} medições.</p>`;
-    mostrar();
-  }
-  const p = emTeste.p; emTeste = null; botoes();
-  if (modo === "parado" || p.length < 5){ $("resultado").innerHTML = "<p>O teste não teve medições suficientes.</p>"; return; }
-  ultimoTeste = p; ultimo = 0;
-  const vs = p.map(x => x[1]), min = Math.min(...vs), max = Math.max(...vs), r = {t:Date.now(), min, max, n:p.length, epc:null};
-  testes = [r, ...testes].slice(0,30); gravar("testes", testes); mostrarTestes(); mostrar();
-  log(`Teste: mín ${min} máx ${max} em ${p.length} medições`);
-  const cad = (p[p.length-1][0]-p[0][0])/(p.length-1)/1000;
-  $("resultado").innerHTML = `<p><b>Mínimo ${num(min,1)} V, máximo ${num(max,1)} V.</b> ${min < 10 ? "Queda forte. Pode chegar para os módulos darem erro." : min < 11.5 ? "Queda que se nota. Compara com os arranques em que o EPC acende." : "Sem quedas relevantes entre medições."}</p>
-    <p class="dim">Uma medição a cada ${num(cad,2)} s. Quedas mais curtas podem escapar.</p><p>O EPC acendeu?</p><div class="linha"><button data-epc="1">Sim</button><button data-epc="0">Não</button></div>`;
-  $("resultado").querySelectorAll("[data-epc]").forEach(b => b.onclick = () => {
-    r.epc = b.dataset.epc === "1"; gravar("testes", testes); mostrarTestes(); if (!semCarro) pedidoErros = true;
-    $("resultado").lastElementChild.previousElementSibling.textContent = r.epc ? "Registado: EPC aceso." : "Registado: sem EPC."; $("resultado").lastElementChild.remove();
-  });
-}
 let copia = null;
 function parar(){
-  const eraDemo = modo === "demo"; tentativa++; modo = "parado"; emTeste = null; pedidoTeste = pedidoErros = false; semCarro = false;
-  if (eraDemo){ [viagem,testes,vistos] = copia; erros = null; d = {}; serie = []; ultimoTeste = null; $("resultado").innerHTML = ""; $("resumo").textContent = "São lidos sempre que o carro responde."; mostrarTestes(); mostrarErros(); }
+  const eraDemo = modo === "demo"; tentativa++; modo = "parado"; pedidoErros = pedidoProcura = false; semCarro = procurou = false;
+  if (eraDemo){ [viagem,vistos] = copia; erros = null; d = {}; $("resumo").textContent = "São lidos quando o carro responde."; mostrarErros(); }
   else { gravar("viagem", viagem); try { aparelho?.gatt.disconnect(); } catch(e){} }
   botoes(); mostrar(); estado("Desligado.");
 }
 async function demo(){
-  copia = [viagem,testes,vistos]; const esta = ++tentativa; modo = "demo"; botoes(); $("teste").disabled = false; ultimo = 0; serie = [];
+  copia = [viagem,vistos]; const esta = ++tentativa; modo = "demo"; botoes(); ultimo = 0; procurou = true;
   viagem = {...nova(), km:23.4, kmE:14.1, l:.98, s:2040, min:[[0,1],[0,1],[5.2,0],[7.8,0],[6.1,0],[1.2,1],[0,1],[0,1],[4.4,0],[8.9,0]]};
-  testes = []; vistos = []; receberErros({t:Date.now(), luz:false, lista:[{c:"P0571",tipo:"Pendente"}]});
+  vistos = []; receberErros({t:Date.now(), luz:false, lista:[]});
   estado("Demonstração. Os valores são inventados.");
   for (let t=0; modo === "demo" && esta === tentativa; t+=.25){
-    if (pedidoTeste){ await teste(esta); $("teste").disabled = modo !== "demo"; continue; }
     const v = Math.max(0, 60+45*Math.sin(t/6)), m = Math.sin(t/6+.8) > -.2, p = m ? 14+v/8 : 6;
     Object.assign(d,{vel:v,rpm:m?1100+v*14:0,lph:m?2+v/14:0,agua:86,oleo:91,ar:27,rua:14,cat:m?512:390,carga:m?38:0,dep:62,hv:47,bin:m?31:0,binRef:250,map:m?118:101,baro:101,avanco:m?14.5:0,
-      ligado:1260+t,pedD:p,pedE:p/2,borbP:p+2,borb:p+3,borbR:p,rail:m?142:60,lambda:1,corrC:m?1.6:0,corrL:-2.3,voltC:14.12,kmLuz:0,kmApag:812});
-    guardarVolt(14.2+Math.sin(t)*.1); calcular(); mostrar(); await espera(250);
+      ligado:1260+t,pedD:p,pedE:p/2,borbP:p+2,borb:p+3,borbR:p,rail:m?142:60,lambda:1,corrC:m?1.6:0,corrL:-2.3,voltC:14.12,kmApag:812,caixaT:68,mud:m?6:0,pos:3,hvV:348,hvA:m?-12:v,hvTmax:24,hvTmin:22,celMax:3.652,celMin:3.641,autEle:18,autTot:512,batV:14.2,batSoc:84,batA:3.2,batT:19,odo:148230,litros:31});
+    calcular(); mostrar(); await espera(250);
   }
 }
 async function manterEcra(){
@@ -496,7 +524,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && mo
 $("ligar").onclick = () => modo === "parado" ? ligar() : parar();
 $("demo").onclick = demo;
 $("lererros").onclick = () => { pedidoErros = true; $("resumo").textContent = "A ler…"; };
-$("teste").onclick = () => { pedidoTeste = true; $("teste").disabled = true; };
+$("procurar").onclick = () => { pedidoProcura = true; $("faltam").textContent = "A procurar…"; };
 $("preco").oninput = () => { gravar("preco", $("preco").value); mostrar(); };
 let certeza;
 $("zerar").onclick = () => {
@@ -505,14 +533,13 @@ $("zerar").onclick = () => {
   b.textContent = "Toca outra vez para apagar"; certeza = setTimeout(() => { certeza = null; b.textContent = "Repor viagem"; }, 3000);
 };
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
-  aba = b.dataset.t; if (aba !== "bateria") ultimoTeste = null;
+  aba = b.dataset.t;
   document.querySelectorAll("nav button").forEach(x => { x.setAttribute("aria-selected", x === b); $("t-"+x.dataset.t).hidden = x !== b; });
   document.querySelector("main").scrollTop = 0; mostrar();
 });
 $("log").parentNode.ontoggle = () => $("log").textContent = linhas.join("\n");
 $("copiar").onclick = async () => {
   const t = ["Painel OBD "+VERSAO+", "+new Date().toLocaleString("pt-PT"), "Valores: "+Object.entries(d).filter(x => x[1] != null).map(([k,v]) => k+"="+Math.round(v*100)/100).join(" "),
-    "Testes 12 V: "+(testes.map(x => `${data(x.t)} mín ${x.min} máx ${x.max} EPC ${x.epc == null ? "?" : x.epc ? "sim" : "não"}`).join("; ") || "nenhum"),
     "Erros agora: "+(erros ? erros.falhou ? "sem resposta" : erros.lista.map(e => e.c+" "+e.tipo).join("; ") || "nenhum" : "não lidos"), "Já apanhados: "+(vistos.map(v => v.c+" "+data(v.t)).join("; ") || "nenhum"), "", ...linhas].join("\n");
   try { await navigator.clipboard.writeText(t); $("copiar").textContent = "Copiado"; }
   catch(e){ $("log").parentNode.open = true; $("log").textContent = t; $("copiar").textContent = "Seleciona o texto em baixo"; }
@@ -520,7 +547,7 @@ $("copiar").onclick = async () => {
 };
 window.addEventListener("error", e => log("Erro na página: "+e.message));
 log("Painel "+VERSAO+" | "+navigator.userAgent);
-botoes(); mostrar(); mostrarTestes(); mostrarErros();
+botoes(); mostrar(); mostrarErros();
 </script>
 </body>
 </html>
